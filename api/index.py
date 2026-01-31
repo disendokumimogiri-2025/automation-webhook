@@ -3,8 +3,7 @@ from flask_cors import CORS
 import os
 from datetime import datetime
 import tempfile
-from helper import telegram
-# telegram.create_preinvoice_pdf, telegram.send_document
+from telegram import send_document, create_preinvoice_pdf
 
 app = Flask(__name__)
 CORS(app)
@@ -30,9 +29,9 @@ def send_report():
         preinvoice_file = tempfile.NamedTemporaryFile(delete=False, suffix='.pdf')
         
         try:
-            telegram.create_preinvoice_pdf(data, preinvoice_file)
+            create_preinvoice_pdf(data, preinvoice_file)
             preinvoice_caption = f"Pre-Invoice Pengajuan Pemesanan\n📅 {datetime.now().strftime('%d %B %Y, %H:%M')}"
-            result = telegram.send_document(preinvoice_file.name, preinvoice_caption)
+            result = send_document(preinvoice_file.name, preinvoice_caption)
             
             os.unlink(preinvoice_file.name)
             
