@@ -4,7 +4,6 @@ import os
 from datetime import datetime
 import tempfile
 from helper import telegram
-# telegram.create_preinvoice_pdf, telegram.send_document
 
 app = Flask(__name__)
 CORS(app)
