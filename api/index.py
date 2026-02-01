@@ -600,11 +600,13 @@ def chat():
     if not user_prompt:
         return jsonify({"error": "prompt is required"}), 400
 
-    # 1️⃣ Summarizer
     summary = call_llm([
         {
             "role": "system",
-            "content": "Kamu bertugas MERINGKAS maksud pertanyaan user dalam satu kalimat."
+            "content": (
+                "Kamu bertugas MERINGKAS maksud pertanyaan user "
+                "dalam SATU KALIMAT pendek tanpa menambah informasi."
+            )
         },
         {
             "role": "user",
@@ -612,7 +614,6 @@ def chat():
         }
     ], max_tokens=50)
 
-    # 2️⃣ Relevance check
     relevance = call_llm([
         {
             "role": "system",
@@ -626,6 +627,18 @@ KONTEKS:
 
 RINGKASAN PERTANYAAN USER:
 {summary}
+
+ATURAN:
+- Jika pertanyaan meminta PENJELASAN, DEFINISI, atau DESKRIPSI
+  tentang Imogiri atau Lumbung Mataraman → YES
+- Contoh:
+  "apa itu lumbung mataraman"
+  "jelaskan kepada saya tentang imogiri"
+  "ceritakan imogiri"
+- Jika topik di luar budaya, sejarah, wisata, batik,
+  atau pertanian Bantul → NO
+
+Jawaban:
 """
         }
     ], max_tokens=5)
@@ -636,11 +649,16 @@ RINGKASAN PERTANYAAN USER:
             "relevant": False
         })
 
-    # 3️⃣ Main answer
     answer = call_llm([
         {
             "role": "system",
-            "content": "Jawablah HANYA berdasarkan konteks yang diberikan."
+            "content": (
+                "Kamu adalah asisten wisata dan budaya Bantul.\n"
+                "- Jika user bertanya 'apa itu' atau 'jelaskan', "
+                "jawab dengan PENJELASAN DESKRIPTIF.\n"
+                "- Jawab HANYA berdasarkan konteks.\n"
+                "- Jangan mengarang di luar konteks."
+            )
         },
         {
             "role": "user",
@@ -659,6 +677,7 @@ PERTANYAAN:
         "relevant": True,
         "summary": summary
     })
+
 
 # For Vercel
 app.debug = False
